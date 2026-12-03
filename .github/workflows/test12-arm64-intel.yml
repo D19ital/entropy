@@ -1,0 +1,77 @@
+name: Test12 ARM64 cross-build on Intel (temporary)
+
+on:
+  push:
+    branches: [ci/entropy-test12-arm64-on-intel]
+    paths:
+      - .github/workflows/test12-arm64-intel.yml
+      - .github/scripts/verify_test12_arm64_cross.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test12-arm64-intel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  arm64-cross:
+    name: ARM64 package on Intel (no native execution)
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      FEATURE_SHA: 4d5cfd8f32332b153c513584d195db43db84dc75
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+      TARGET: aarch64-apple-darwin
+    steps:
+      - name: Checkout diagnostic verifier (not feature PR)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Checkout immutable feature source separately
+        uses: actions/checkout@v7
+        with:
+          repository: D19ital/entropy
+          ref: 4d5cfd8f32332b153c513584d195db43db84dc75
+          path: source
+          persist-credentials: false
+      - name: Verify host and exact source identity
+        working-directory: source
+        run: |
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD)" = "$FEATURE_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'Source SHA: %s\nDiagnostic SHA: %s\n' "$FEATURE_SHA" "$GITHUB_SHA"
+          git rev-parse 'HEAD^{tree}'
+          xcrun --sdk macosx --show-sdk-path
+          clang --version
+      - name: Install Rust and ARM64 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Cache target and host dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source -> target
+          shared-key: test12-arm64-on-intel
+      - name: Cross-compile exact feature with locked dependencies
+        working-directory: source
+        run: |
+          export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          cargo build --release --locked --target "$TARGET" --bin entropy
+      - name: Package using unchanged feature script
+        working-directory: source
+        run: SKIP_BUILD=1 scripts/build_macos_app.sh
+      - name: Verify ARM64, sections, dependencies, signature and ZIP
+        run: python3 .github/scripts/verify_test12_arm64_cross.py source ci-output
+      - name: Upload verified ARM64 package and evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: entropy-test12-arm64-cross-intel
+          path: |
+            ci-output/*.app.zip
+            ci-output/verification.json
+            ci-output/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
