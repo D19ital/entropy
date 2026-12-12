@@ -1,7 +1,7 @@
 """Static/package checks for a pinned ARM64 cross-build; never execute the app."""
 from pathlib import Path, PurePosixPath
 import hashlib,json,os,platform,plistlib,shutil,stat,struct,subprocess,sys,tempfile,zipfile
-EXPECTED='4d5cfd8f32332b153c513584d195db43db84dc75'
+EXPECTED='0573e98fb44590a2527934a1ba73c70dae5c883b'
 sha=lambda data:hashlib.sha256(data).hexdigest()
 def output(*args,cwd=None):return subprocess.check_output(args,cwd=cwd,text=True,stderr=subprocess.STDOUT).strip()
 def macho_sections(raw):
@@ -24,7 +24,7 @@ def macho_sections(raw):
 def main():
  source=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();assert not out.exists();assert platform.system()=='Darwin' and platform.machine()=='x86_64'
  assert output('git','rev-parse','HEAD',cwd=source)==EXPECTED
- tree=output('git','rev-parse','HEAD^{tree}',cwd=source);assert tree=='83e919c7d3430469b270a68f7db931bcbb463240'
+ tree=output('git','rev-parse','HEAD^{tree}',cwd=source);assert tree=='a8504ca7f7538e5a1a463dc380d9866692e49a31'
  assert not output('git','status','--porcelain','--untracked-files=no',cwd=source)
  compiler=source/'target/aarch64-apple-darwin/release/entropy';app=source/'dist/macos/Entropy.app';binary=app/'Contents/MacOS/entropy'
  compiled=compiler.read_bytes();bundled=binary.read_bytes();sections=macho_sections(compiled);assert macho_sections(bundled)==sections,'signed package changed compiled section bytes'

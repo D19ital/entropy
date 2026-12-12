@@ -1,8 +1,8 @@
-name: Test12 ARM64 cross-build on Intel (temporary)
+name: Phenom Universal ARM64 cross-build on Intel (temporary)
 
 on:
   push:
-    branches: [ci/entropy-test12-arm64-on-intel]
+    branches: [ci/phenom-universal-arm64-intel]
     paths:
       - .github/workflows/test12-arm64-intel.yml
       - .github/scripts/verify_test12_arm64_cross.py
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: test12-arm64-intel-${{ github.ref }}
+  group: phenom-universal-arm64-intel-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 60
     env:
-      FEATURE_SHA: 4d5cfd8f32332b153c513584d195db43db84dc75
+      FEATURE_SHA: 0573e98fb44590a2527934a1ba73c70dae5c883b
       MACOSX_DEPLOYMENT_TARGET: '11.0'
       TARGET: aarch64-apple-darwin
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: D19ital/entropy
-          ref: 4d5cfd8f32332b153c513584d195db43db84dc75
+          ref: 0573e98fb44590a2527934a1ba73c70dae5c883b
           path: source
           persist-credentials: false
       - name: Verify host and exact source identity
@@ -54,7 +54,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: source -> target
-          shared-key: test12-arm64-on-intel
+          shared-key: phenom-universal-arm64-on-intel
       - name: Cross-compile exact feature with locked dependencies
         working-directory: source
         run: |
@@ -68,7 +68,7 @@ jobs:
       - name: Upload verified ARM64 package and evidence
         uses: actions/upload-artifact@v7
         with:
-          name: entropy-test12-arm64-cross-intel
+          name: entropy-phenom-universal-arm64-cross-intel
           path: |
             ci-output/*.app.zip
             ci-output/verification.json
