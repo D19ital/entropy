@@ -8,6 +8,7 @@ For Entropy PR301 and paired QMK PR68. Original recording supplied by Иван a
 - Around 12–21s: Modules shows module-specific trackball/touchpad/encoder controls. The obsolete Universal controls are absent from the demonstrated pages.
 - 24s: Live Integrations shows the Universal Symbols keyboard-type selector, current value ISO, with ANSI and ISO dropdown choices. This demonstrates placement and displayed value, not persistence through power cycling or protocol readback.
 - Later frames show the key picker; no new typing acceptance is claimed from those frames.
+- Separate user screenshots: Modules, right trackball selected, without the obsolete Universal controls; Live Integrations with ISO selected; About Entropy showing `0.7 (82418ae5)`, `macOS arm64`, development-build status. These are original user screenshots, not video frame extractions. The displayed commit is the historical base identifier and does not uniquely encode the uncommitted Live-UI feature overlay or prove publication-head execution.
 
 ## Build attribution and limits
 
